@@ -11,6 +11,7 @@ import PlayBadge from './PlayBadge';
 import SplitHeading from './SplitHeading';
 import Typewriter from './Typewriter';
 import WaveDivider from './WaveDivider';
+import { usePlans } from '@/lib/usePlans';
 
 const glyphs = [
   { d: 'M6 52 C22 6 52 6 62 36 S94 70 110 28', cls: 'left-[6%] top-[22%] w-28', depth: 40, delay: '0s' },
@@ -21,6 +22,7 @@ const glyphs = [
 ];
 
 export default function Hero() {
+  const { plans, trialDays } = usePlans();
   const reduce = useReducedMotion();
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -65,7 +67,7 @@ export default function Hero() {
               <Mic size={18} /> Try the voice demo
             </button>
           </motion.div>
-          <p className="mt-5 text-sm text-white/80">{pricing.trial} · from {pricing.currency}{pricing.plans[0].price}/month</p>
+          <p className="mt-5 text-sm text-white/80">{trialDays ? `${trialDays}-day free trial on your first login` : pricing.trial} · from {pricing.currency}{Math.min(...plans.map((p) => Math.round(p.price / p.months)))}/month</p>
         </div>
 
         <div className="relative mx-auto flex w-full max-w-md justify-center">

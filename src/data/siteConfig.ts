@@ -107,13 +107,18 @@ export const demo: { en: DemoResult[]; hi: DemoResult[] } = {
   ],
 };
 
-export type BillingId = 'monthly' | 'half' | 'yearly';
+export type BillingId = string;
+
+/** Backend base URL; live prices come from `${API_URL}/api/public/plans`. */
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'https://azadshorthand-api.gowappily.one';
+
+export interface PricingPlan { id: BillingId; label: string; price: number; months: number; unit: string; best?: boolean }
 
 export const pricing = {
   trial: '3-day free trial on your first login',
   currency: '₹',
   includes: ['Voice Search', 'Bilingual Feature', 'Access to all features', '24/7 support'],
-  plans: [
+  plans: <PricingPlan[]>[
     { id: 'monthly' as BillingId, label: 'Monthly', price: 199, months: 1, unit: '/mo' },
     { id: 'half' as BillingId, label: 'Half-Yearly', price: 999, months: 6, unit: '/6mo' },
     { id: 'yearly' as BillingId, label: 'Yearly', price: 1799, months: 12, unit: '/yr', best: true },
@@ -121,8 +126,10 @@ export const pricing = {
 };
 
 // "Save X%" compared with paying the monthly price for the same period.
-export function savingsPercent(plan: { price: number; months: number }): number {
-  const monthly = pricing.plans[0].price;
+export function savingsPercent(plan: { price: number; months: number }, plans = pricing.plans): number {
+  const base = [...plans].sort((a, b) => a.months - b.months)[0];
+  if (!base || plan.months <= base.months) return 0;
+  const monthly = base.price / base.months;
   const full = monthly * plan.months;
   return Math.round((1 - plan.price / full) * 100);
 }

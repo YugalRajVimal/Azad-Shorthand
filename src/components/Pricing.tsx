@@ -1,30 +1,37 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { PLAY_STORE_URL, perMonth, pricing, savingsPercent, type BillingId } from '@/data/siteConfig';
 import { container } from '@/lib/styles';
+import { usePlans } from '@/lib/usePlans';
 import MagneticButton from './MagneticButton';
 import Reveal from './Reveal';
 import RollingNumber from './RollingNumber';
 import SectionHeading from './SectionHeading';
 
 export default function Pricing() {
+  const { plans, trialDays } = usePlans();
   const [id, setId] = useState<BillingId>('yearly');
-  const plan = pricing.plans.find((p) => p.id === id)!;
-  const save = savingsPercent(plan);
+  // When live plans arrive (new ids), preselect the best-value one.
+  useEffect(() => {
+    if (!plans.some((p) => p.id === id)) setId((plans.find((p) => p.best) ?? plans[0]).id);
+  }, [plans, id]);
+  const plan = plans.find((p) => p.id === id) ?? plans.find((p) => p.best) ?? plans[0];
+  const save = savingsPercent(plan, plans);
+  const trialText = trialDays ? `${trialDays}-day free trial on your first login` : pricing.trial;
 
   return (
     <section id="pricing" className={`${container} scroll-mt-20 py-20 sm:py-28`}>
-      <SectionHeading eyebrow="Pricing" title="Simple plans. Everything included." subtitle={`${pricing.trial}. Then pick the plan that suits your pace.`} />
+      <SectionHeading eyebrow="Pricing" title="Simple plans. Everything included." subtitle={`${trialText}. Then pick the plan that suits your pace.`} />
       <Reveal className="mt-10 flex justify-center">
         <div role="radiogroup" aria-label="Billing period" className="relative flex rounded-full border border-line bg-surface p-1.5 shadow-glass">
-          {pricing.plans.map((p) => (
+          {plans.map((p) => (
             <button key={p.id} type="button" role="radio" aria-checked={id === p.id} onClick={() => setId(p.id)}
               className={`relative rounded-full px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-azure-brand/50 sm:px-6 ${id === p.id ? 'text-white' : 'text-muted hover:text-ink'}`}>
               {id === p.id && <motion.span layoutId="billing-pill" className="absolute inset-0 -z-0 rounded-full bg-brand-gradient shadow-glow" transition={{ type: 'spring', stiffness: 300, damping: 28 }} />}
               <span className="relative">{p.label}</span>
-              {'best' in p && p.best && <span className="relative ml-1.5 hidden rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-950 sm:inline">Best value</span>}
+              {p.best && <span className="relative ml-1.5 hidden rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-950 sm:inline">Best value</span>}
             </button>
           ))}
         </div>
@@ -36,7 +43,7 @@ export default function Pricing() {
             <div aria-hidden className="absolute inset-0 bg-noise opacity-[0.08] mix-blend-overlay" />
             <AnimatePresence mode="wait">
               <motion.p key={plan.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="relative font-display text-lg font-medium">
-                {plan.label}{'best' in plan && plan.best ? ' · Best value' : ''}
+                {plan.label}{plan.best ? ' · Best value' : ''}
               </motion.p>
             </AnimatePresence>
             <p className="relative mt-3 flex items-end justify-center gap-1 font-display font-bold">
@@ -58,7 +65,7 @@ export default function Pricing() {
             </ul>
             <div className="mt-8 flex justify-center">
               <MagneticButton href={PLAY_STORE_URL} cursorLabel="Download" className="inline-block rounded-full bg-brand-gradient px-10 py-3.5 font-semibold text-white shadow-glow transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-azure-brand/50">
-                Start 3-day free trial
+                {trialDays ? `Start ${trialDays}-day free trial` : 'Get the app'}
               </MagneticButton>
             </div>
             <p className="mt-3 text-center text-xs text-muted">Savings are compared with paying the monthly price for the same period.</p>
