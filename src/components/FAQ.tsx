@@ -4,11 +4,15 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { faq } from '@/data/siteConfig';
 import { container } from '@/lib/styles';
+import { usePlans } from '@/lib/usePlans';
 import Reveal from './Reveal';
 import SectionHeading from './SectionHeading';
 
 export default function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
+  // Trial length comes from the backend, like prices.
+  const { trialDays } = usePlans();
+  const fill = (text: string) => text.replace('{trial}', trialDays ? `a ${trialDays}-day free trial` : 'a free trial');
   return (
     <section id="faq" className={`${container} scroll-mt-20 py-20 sm:py-28`}>
       <SectionHeading eyebrow="FAQ" title="Questions, answered" />
@@ -28,7 +32,7 @@ export default function FAQ() {
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div id={`faq-panel-${i}`} role="region" aria-labelledby={`faq-btn-${i}`} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
-                      <p className="px-6 pb-5 text-muted">{f.a}</p>
+                      <p className="px-6 pb-5 text-muted">{fill(f.a)}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>

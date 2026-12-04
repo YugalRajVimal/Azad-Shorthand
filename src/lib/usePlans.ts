@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { API_URL, pricing, type PricingPlan } from '@/data/siteConfig';
+import { API_URL, type PricingPlan } from '@/data/siteConfig';
 
 interface ApiPlan { id: number; name: string; duration_days: number; price: string | number }
 
@@ -11,32 +11,38 @@ function toPlan(p: ApiPlan): PricingPlan {
 }
 
 /**
- * Live plans from the backend. Renders the built-in prices first (so the
- * static export never shows an empty card), then swaps in the live ones.
+ * Live plans from the backend, the only source of prices on the site.
+ * `status` stays 'loading' until the request settles, so nothing stale shows.
  */
 export function usePlans() {
-  const [plans, setPlans] = useState<PricingPlan[]>(pricing.plans);
-  const [trialDays, setTrialDays] = useState<number | null>(3);
-  const [live, setLive] = useState(false);
+  const [plans, setPlans] = useState<PricingPlan[]>([]);
+  const [trialDays, setTrialDays] = useState<number | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
     let cancelled = false;
     fetch(`${API_URL}/api/public/plans`)
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((data: { plans: ApiPlan[]; trial_days: number | null }) => {
-        if (cancelled || !data.plans?.length) return;
+        if (cancelled) return;
+        if (!data.plans?.length) {
+          setStatus('error');
+          return;
+        }
         const next = data.plans.map(toPlan).sort((a, b) => a.months - b.months);
         // Longest plan is the "best value" one.
         if (next.length > 1) next[next.length - 1].best = true;
         setPlans(next);
         setTrialDays(data.trial_days);
-        setLive(true);
+        setStatus('ready');
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!cancelled) setStatus('error');
+      });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  return { plans, trialDays, live };
+  return { plans, trialDays, status };
 }

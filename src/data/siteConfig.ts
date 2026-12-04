@@ -115,18 +115,12 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'https://azadshorthand
 export interface PricingPlan { id: BillingId; label: string; price: number; months: number; unit: string; best?: boolean }
 
 export const pricing = {
-  trial: '3-day free trial on your first login',
   currency: '₹',
   includes: ['Voice Search', 'Bilingual Feature', 'Access to all features', '24/7 support'],
-  plans: <PricingPlan[]>[
-    { id: 'monthly' as BillingId, label: 'Monthly', price: 199, months: 1, unit: '/mo' },
-    { id: 'half' as BillingId, label: 'Half-Yearly', price: 999, months: 6, unit: '/6mo' },
-    { id: 'yearly' as BillingId, label: 'Yearly', price: 1799, months: 12, unit: '/yr', best: true },
-  ],
 };
 
 // "Save X%" compared with paying the monthly price for the same period.
-export function savingsPercent(plan: { price: number; months: number }, plans = pricing.plans): number {
+export function savingsPercent(plan: { price: number; months: number }, plans: PricingPlan[]): number {
   const base = [...plans].sort((a, b) => a.months - b.months)[0];
   if (!base || plan.months <= base.months) return 0;
   const monthly = base.price / base.months;
@@ -138,7 +132,7 @@ export function perMonth(plan: { price: number; months: number }): number {
 }
 
 export const faq = [
-  { q: 'Is there a free trial?', a: 'Yes. Every new user gets a 3-day free trial when they first log in to the app.' },
+  { q: 'Is there a free trial?', a: 'Yes. Every new user gets {trial} when they first log in to the app.' },
   { q: 'Which languages does the app support?', a: 'Hindi and English, for both voice and typed search.' },
   { q: 'Which shorthand system are the outlines based on?', a: 'The Rishi system (ऋषि प्रणाली), with new rules added from 50 years of experience.' },
   { q: 'What do I get with a paid plan?', a: 'Every plan includes Voice Search, the Bilingual feature, access to all features and 24/7 support. Plans differ only in length.' },

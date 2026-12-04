@@ -11,19 +11,41 @@ import RollingNumber from './RollingNumber';
 import SectionHeading from './SectionHeading';
 
 export default function Pricing() {
-  const { plans, trialDays } = usePlans();
+  const { plans, trialDays, status } = usePlans();
   const [id, setId] = useState<BillingId>('yearly');
   // When live plans arrive (new ids), preselect the best-value one.
   useEffect(() => {
-    if (!plans.some((p) => p.id === id)) setId((plans.find((p) => p.best) ?? plans[0]).id);
+    if (plans.length && !plans.some((p) => p.id === id)) setId((plans.find((p) => p.best) ?? plans[0]).id);
   }, [plans, id]);
   const plan = plans.find((p) => p.id === id) ?? plans.find((p) => p.best) ?? plans[0];
+  const trialText = trialDays ? `${trialDays}-day free trial on your first login. ` : '';
+
+  if (!plan) {
+    return (
+      <section id="pricing" className={`${container} scroll-mt-20 py-20 sm:py-28`}>
+        <SectionHeading eyebrow="Pricing" title="Simple plans. Everything included." subtitle="Pick the plan that suits your pace." />
+        <div className="mx-auto mt-10 max-w-lg">
+          {status === 'loading' ? (
+            <div aria-busy="true" aria-label="Loading prices" className="h-[26rem] animate-pulse rounded-[2rem] border border-line bg-surface shadow-glass" />
+          ) : (
+            <div className="rounded-[2rem] border border-line bg-surface p-8 text-center shadow-glass">
+              <p className="text-muted">Prices couldn&apos;t be loaded right now. You can see current plans in the app.</p>
+              <div className="mt-6 flex justify-center">
+                <MagneticButton href={PLAY_STORE_URL} cursorLabel="Download" className="inline-block rounded-full bg-brand-gradient px-10 py-3.5 font-semibold text-white shadow-glow">
+                  Get the app
+                </MagneticButton>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
   const save = savingsPercent(plan, plans);
-  const trialText = trialDays ? `${trialDays}-day free trial on your first login` : pricing.trial;
 
   return (
     <section id="pricing" className={`${container} scroll-mt-20 py-20 sm:py-28`}>
-      <SectionHeading eyebrow="Pricing" title="Simple plans. Everything included." subtitle={`${trialText}. Then pick the plan that suits your pace.`} />
+      <SectionHeading eyebrow="Pricing" title="Simple plans. Everything included." subtitle={`${trialText}Pick the plan that suits your pace.`} />
       <Reveal className="mt-10 flex justify-center">
         <div role="radiogroup" aria-label="Billing period" className="relative flex rounded-full border border-line bg-surface p-1.5 shadow-glass">
           {plans.map((p) => (

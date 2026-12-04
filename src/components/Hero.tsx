@@ -67,7 +67,14 @@ export default function Hero() {
               <Mic size={18} /> Try the voice demo
             </button>
           </motion.div>
-          <p className="mt-5 text-sm text-white/80">{trialDays ? `${trialDays}-day free trial on your first login` : pricing.trial} · from {pricing.currency}{Math.min(...plans.map((p) => Math.round(p.price / p.months)))}/month</p>
+          <p className="mt-5 min-h-[1.25rem] text-sm text-white/80">
+            {plans.length > 0 && (
+              <>
+                {trialDays ? `${trialDays}-day free trial on your first login · ` : ''}from {pricing.currency}
+                {Math.min(...plans.map((p) => Math.round(p.price / p.months)))}/month
+              </>
+            )}
+          </p>
         </div>
 
         <div className="relative mx-auto flex w-full max-w-md justify-center">

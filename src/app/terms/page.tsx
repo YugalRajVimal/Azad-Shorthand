@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import LegalPage from '@/components/LegalPage';
-import { pricing, site } from '@/data/siteConfig';
+import { site } from '@/data/siteConfig';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
@@ -8,7 +8,6 @@ export const metadata: Metadata = {
   alternates: { canonical: '/terms/' },
 };
 
-const [monthly, half, yearly] = pricing.plans;
 
 export default function Terms() {
   return (
@@ -30,8 +29,8 @@ export default function Terms() {
       <section>
         <h2>3. Free trial and subscriptions</h2>
         <ul>
-          <li>New users get a 3-day free trial on first login.</li>
-          <li>After the trial, continued access needs a paid plan: Monthly at {pricing.currency}{monthly.price} per month, Half-Yearly at {pricing.currency}{half.price} per 6 months, or Yearly at {pricing.currency}{yearly.price} per year.</li>
+          <li>New users get a free trial on first login. Its length is shown in the app and on our pricing section.</li>
+          <li>After the trial, continued access needs a paid plan. Current plans and prices are shown on our <a href="/#pricing" className="underline">pricing section</a> and in the app, and may change from time to time.</li>
           <li>Every plan includes Voice Search, the Bilingual feature, access to all features and 24/7 support. Plans differ only in length.</li>
           <li>Purchases are processed by Google Play and are subject to Google Play&rsquo;s terms. You can view, manage or cancel your subscription in your Google Play account.</li>
           <li>Refunds follow Google Play&rsquo;s refund policy. Where the law gives you a right to a refund, that right is not affected.</li>
